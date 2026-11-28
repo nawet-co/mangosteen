@@ -2,7 +2,7 @@ import { Schema } from "effect";
 
 export const timedDurations = [15, 30, 60, 120] as const;
 export const PracticeModeSchema = Schema.TaggedUnion({
-  Timed: { seconds: Schema.Number },
+  Timed: { seconds: Schema.Literals(timedDurations) },
   Passage: {},
 });
 export type PracticeMode = typeof PracticeModeSchema.Type;
@@ -12,9 +12,7 @@ export const nextTimedMode = (mode: PracticeMode): PracticeMode => {
   if (mode._tag === "Passage") {
     return defaultMode;
   }
-  const index = timedDurations.indexOf(
-    mode.seconds as (typeof timedDurations)[number]
-  );
+  const index = timedDurations.indexOf(mode.seconds);
   return {
     _tag: "Timed",
     seconds: timedDurations[(index + 1) % timedDurations.length] ?? 30,
@@ -117,4 +115,17 @@ export const calculateWpm = (session: TypingSession): number => {
     }
   }
   return Math.round((correctCharacters * 12_000) / session.elapsed);
+};
+
+export const calculateAccuracy = (session: TypingSession): number => {
+  if (session.typed.length === 0) {
+    return 0;
+  }
+  let correctCharacters = 0;
+  for (let index = 0; index < session.typed.length; index += 1) {
+    if (session.typed[index] === session.prompt[index]) {
+      correctCharacters += 1;
+    }
+  }
+  return Math.round((correctCharacters / session.typed.length) * 100);
 };

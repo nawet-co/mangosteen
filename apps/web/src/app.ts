@@ -1,9 +1,11 @@
 import { Command, Component, Mount, Subscription, UiSchema } from "@effect/ui";
 import { Html, HtmlCommand } from "@effect/ui/html";
-import { Effect, Schema, Stream } from "effect";
+import { Effect, Layer, Schema, Stream } from "effect";
 
 import { Icon } from "./icons/icon.ts";
 import { PracticeClock, practiceNow } from "./practice-clock.ts";
+import { SettingsStore } from "./settings-store.ts";
+import { AppSettingsSchema } from "./settings.ts";
 import { AnimateTyping } from "./typing-motion.ts";
 import {
   TypingSessionSchema,
@@ -35,73 +37,80 @@ const Message = UiSchema.TaggedEnum({
   ClickedPractice: {},
   ClickedRestart: {},
   ToggledBlockCursor: {},
-  LoadedCursorPreference: { blockCursor: Schema.Boolean },
   CycledMode: {},
   Ticked: { now: Schema.Number, startedAt: Schema.Number },
 });
 
-const cursorPreferenceKey = "mangosteen.cursorStyle";
-export const LoadCursorPreference = Command.make(
-  "LoadCursorPreference",
-  {},
-  () =>
-    Effect.try(
-      () => localStorage.getItem(cursorPreferenceKey) === "block"
-    ).pipe(
-      Effect.catch(() => Effect.succeed(false)),
-      Effect.map((blockCursor) =>
-        Message.LoadedCursorPreference({ blockCursor })
-      )
-    )
-);
-const SaveCursorPreference = Command.make(
-  "SaveCursorPreference",
-  { args: { blockCursor: Schema.Boolean }, mode: "queue" },
-  ({ blockCursor }) =>
-    Effect.try(() =>
-      localStorage.setItem(cursorPreferenceKey, blockCursor ? "block" : "line")
-    ).pipe(Effect.ignore, Effect.as(Component.noop))
-);
+export class SaveSettings extends Command.Service<SaveSettings>()(
+  "Mangosteen/SaveSettings",
+  { args: { settings: AppSettingsSchema }, mode: "queue" }
+) {
+  static readonly layer = this.toLayer(
+    Effect.gen(function* layer() {
+      const store = yield* SettingsStore;
+      return ({ settings }) => store.save(settings);
+    })
+  );
+}
 
 export const App = Html.component({
   name: "Mangosteen",
+  props: Schema.Struct({ settings: AppSettingsSchema }),
   model: Schema.Struct({
     session: TypingSessionSchema,
-    blockCursor: Schema.Boolean,
+    settings: AppSettingsSchema,
   }),
   message: Message,
 })
   .make({
-    init: ($) =>
-      $.set({ session: createSession(), blockCursor: false }).run(
-        LoadCursorPreference.make()
-      ),
+    init: ($) => ({
+      session: createSession($.props.settings.mode),
+      settings: $.props.settings,
+    }),
     update: {
       UpdatedTyping: ($, input) =>
         $.evolve({ session: updateTyping($.model.session, input) }),
       ChangedSelection: ($, { cursor }) =>
-        $.evolve({
-          session: {
-            ...$.model.session,
-            cursor: Math.min(cursor, $.model.session.typed.length),
-          },
-        }),
+        $.model.session.finished
+          ? $.evolve({})
+          : $.evolve({
+              session: {
+                ...$.model.session,
+                cursor: Math.min(cursor, $.model.session.typed.length),
+              },
+            }),
       ClickedPractice: ($) =>
         $.run(HtmlCommand.focus(TypingInput, () => Component.noop)),
       ClickedRestart: ($) =>
-        $.evolve({ session: createSession($.model.session.mode) }).run(
+        $.evolve({ session: createSession($.model.settings.mode) }).run(
           HtmlCommand.focus(TypingInput, () => Component.noop)
         ),
-      ToggledBlockCursor: ($) =>
-        $.evolve({ blockCursor: !$.model.blockCursor }).run(
-          SaveCursorPreference.make({ blockCursor: !$.model.blockCursor }),
+      ToggledBlockCursor: ($) => {
+        const settings = {
+          ...$.model.settings,
+          cursorStyle:
+            $.model.settings.cursorStyle === "block"
+              ? ("line" as const)
+              : ("block" as const),
+        };
+        return $.evolve({ settings }).run(
+          SaveSettings.make({ settings }),
           HtmlCommand.focus(TypingInput, () => Component.noop)
-        ),
-      LoadedCursorPreference: ($, { blockCursor }) => $.evolve({ blockCursor }),
-      CycledMode: ($) =>
-        $.evolve({
-          session: createSession(nextTimedMode($.model.session.mode)),
-        }).run(HtmlCommand.focus(TypingInput, () => Component.noop)),
+        );
+      },
+      CycledMode: ($) => {
+        const settings = {
+          ...$.model.settings,
+          mode: nextTimedMode($.model.settings.mode),
+        };
+        return $.evolve({
+          settings,
+          session: createSession(settings.mode),
+        }).run(
+          SaveSettings.make({ settings }),
+          HtmlCommand.focus(TypingInput, () => Component.noop)
+        );
+      },
       Ticked: ($, { now, startedAt }) =>
         $.model.session.startedAt === startedAt
           ? $.evolve({ session: advanceSession($.model.session, now) })
@@ -134,7 +143,8 @@ export const App = Html.component({
           h.div
             .class(
               "typing-surface relative w-full max-w-4xl",
-              model.blockCursor && "block-cursor"
+              model.session.finished && "typing-surface-finished",
+              model.settings.cursorStyle === "block" && "block-cursor"
             )
             .children(
               h.div
@@ -218,10 +228,13 @@ export const App = Html.component({
                     .attrs({
                       type: "button",
                       "aria-label": "Block cursor",
-                      "aria-pressed": String(model.blockCursor),
-                      title: model.blockCursor
-                        ? "Use line cursor"
-                        : "Use block cursor",
+                      "aria-pressed": String(
+                        model.settings.cursorStyle === "block"
+                      ),
+                      title:
+                        model.settings.cursorStyle === "block"
+                          ? "Use line cursor"
+                          : "Use block cursor",
                     })
                     .on("click", Message.ToggledBlockCursor())
                     .children(Icon(h, { name: "cursor-text" }))
@@ -251,14 +264,23 @@ export const App = Html.component({
                       .children(`${calculateWpm(model.session)} WPM`)
                 ),
               h.p
-                .class("sr-only")
-                .attrs({ role: "status", "aria-live": "polite" })
+                .class("session-summary")
+                .attrs({
+                  role: "status",
+                  "aria-live": "polite",
+                  "aria-atomic": "true",
+                })
                 .children(
-                  model.session.finished
-                    ? `Practice complete. ${calculateWpm(model.session)} words per minute. Restart to try again.`
-                    : ""
+                  model.session.finished ? `Tab + Enter to restart` : ""
                 )
             )
         ),
   })
-  .pipe(Component.provide(PracticeClock.layer));
+  .pipe(
+    Component.provide(
+      Layer.merge(
+        PracticeClock.layer,
+        SaveSettings.layer.pipe(Layer.provide(SettingsStore.layer))
+      )
+    )
+  );
