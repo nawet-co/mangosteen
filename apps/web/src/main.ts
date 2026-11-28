@@ -3,7 +3,7 @@ import { Effect, Layer } from "effect";
 
 import { App } from "./app.ts";
 
-import "./styles.css";
+import "./styles/index.css";
 
 const root = document.querySelector("#root");
 if (root) {

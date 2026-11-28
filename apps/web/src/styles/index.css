@@ -1,0 +1,43 @@
+@import "tailwindcss" source("../");
+
+@theme {
+  --font-mono: ui-monospace, "Cascadia Code", monospace;
+  --color-canvas: #192923;
+  --color-foreground: #e5ebdc;
+  --color-muted: #9aa99f;
+  --color-accent: #b9db90;
+  --color-error: #ffada8;
+  --color-error-surface: #653b3b;
+  --color-surface: #243a30;
+}
+
+@layer base {
+  :root {
+    @apply bg-canvas text-foreground font-mono;
+    line-height: normal;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+  }
+}
+
+.typing-surface:focus-within .cursor::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 0;
+  height: 1.2em;
+  width: 2px;
+  background: var(--color-accent);
+}
+
+.block-cursor:focus-within .cursor {
+  isolation: isolate;
+  color: var(--color-canvas);
+}
+
+.block-cursor:focus-within .cursor::before {
+  left: 0;
+  width: 1ch;
+  z-index: -1;
+  border-radius: 2px;
+}
