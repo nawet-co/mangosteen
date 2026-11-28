@@ -1,0 +1,26 @@
+{
+  "name": "mangosteen",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm --filter @mangosteen/infra dev",
+    "dev:web": "pnpm --filter @mangosteen/web dev",
+    "build": "pnpm --filter @mangosteen/web build",
+    "typecheck": "pnpm -r typecheck",
+    "check": "ultracite check",
+    "fix": "ultracite fix",
+    "deploy": "pnpm --filter @mangosteen/infra deploy"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "oxfmt": "0.79.0",
+    "oxlint": "1.94.0",
+    "typescript": "6.0.3",
+    "ultracite": "8.3.1",
+    "vite-plus": "1.8.0"
+  },
+  "engines": {
+    "node": ">=26.13.1"
+  },
+  "packageManager": "pnpm@12.23.0"
+}

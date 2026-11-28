@@ -1,0 +1,47 @@
+:root {
+  font-family: ui-monospace, "Cascadia Code", monospace;
+  color: #e5ebdc;
+  background: #192923;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+body {
+  margin: 0;
+}
+main {
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 12vh 1.5rem;
+}
+.brand {
+  color: #b9db90;
+  font-size: 1.1rem;
+  margin-bottom: 5rem;
+}
+h1 {
+  font-size: clamp(2.3rem, 6vw, 4.5rem);
+  letter-spacing: -0.06em;
+  font-weight: 500;
+}
+.intro {
+  color: #b4c0b8;
+  line-height: 1.7;
+}
+section {
+  border-top: 1px solid #43574b;
+  margin-top: 4rem;
+  padding-top: 1.5rem;
+}
+button {
+  font: inherit;
+  padding: 0.85rem 1.2rem;
+  background: #b9db90;
+  border: 0;
+  border-radius: 0.35rem;
+  color: #192923;
+  cursor: pointer;
+}
+button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}

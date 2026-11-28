@@ -1,0 +1,28 @@
+packages:
+  - apps/*
+  - packages/*
+  - infra
+
+allowBuilds:
+  esbuild: true
+  workerd: true
+
+catalog:
+  effect: 4.1.7
+  alchemy: 2.0.0-beta.87
+  "@alchemy.run/cloudflare": 2.0.0-beta.87
+
+minimumReleaseAgeExclude:
+  - "@effect/platform-bun@4.1.7"
+  - "@effect/platform-node-shared@4.1.7"
+  - "@effect/platform-node@4.1.7"
+  - effect@4.1.7
+
+overrides:
+  unenv: 2.0.0-rc.24
+  vite@*: npm:@voidzero-dev/vite-plus-core@8.3.8001
+  vitest@*: 5.1.1
+
+permissions:
+  ultracite:
+    skills: true

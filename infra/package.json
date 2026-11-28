@@ -1,0 +1,22 @@
+{
+  "name": "@mangosteen/infra",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "alchemy dev",
+    "deploy": "alchemy deploy",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@alchemy.run/cloudflare": "catalog:",
+    "@alchemy.run/frontend-frameworks": "2.0.0-beta.87",
+    "@effect/platform-bun": "4.1.7",
+    "@effect/platform-node": "4.1.7",
+    "@mangosteen/server": "workspace:*",
+    "alchemy": "catalog:",
+    "effect": "catalog:",
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
+    "ws": "8.21.0"
+  }
+}
