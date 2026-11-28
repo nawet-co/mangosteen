@@ -3,10 +3,12 @@ import { Html, HtmlCommand, HtmlSubscription } from "@effect/ui/html";
 import { Effect, Schema } from "effect";
 
 import { Icon } from "./icons/icon.ts";
+import { AnimateTyping } from "./typing-motion.ts";
 
-const sentence = "the quick brown fox jumps over the lazy dog";
+const sentence =
+  "the quiet morning opens slowly as sunlight spills across the room and the city begins to wake beyond the window. you rest your hands on the keyboard, take a steady breath, and let each word arrive at its own pace. somewhere outside, a bicycle rolls past the bakery while a warm breeze carries the scent of fresh bread through the open door. there is no need to rush the next sentence; find a comfortable rhythm, keep your shoulders loose, and let accuracy lead the way. with every small movement, the distance between thought and action grows a little shorter, until the keys feel familiar and the words flow like water over smooth stones. follow that feeling through the afternoon, past the rustle of leaves and the soft return of rain, and carry it with you into whatever comes next.";
 const typingTextClass =
-  "text-[clamp(1.5rem,4vw,2.2rem)] leading-[1.8] tracking-normal whitespace-pre-wrap wrap-break-word";
+  "text-[clamp(1.5rem,4vw,2.2rem)] leading-[1.8] tracking-normal whitespace-pre";
 const iconButtonClass =
   "grid size-11 cursor-pointer place-items-center rounded-[0.35rem] border-0 bg-transparent p-0 text-muted hover:bg-surface hover:text-accent aria-pressed:bg-surface aria-pressed:text-accent focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-accent";
 
@@ -84,9 +86,12 @@ export const App = Html.component({
   subscriptions: ({ model }) => [
     model.startedAt !== null &&
       !model.finished &&
-      HtmlSubscription.onAnimationFrame(() =>
-        Message.Ticked({ now: performance.now() })
-      ),
+      HtmlSubscription.onAnimationFrame(() => {
+        const now = performance.now();
+        return now - (model.startedAt ?? now) - model.elapsed >= 100
+          ? Message.Ticked({ now })
+          : undefined;
+      }),
   ],
   view: (h, model) =>
     h.main
@@ -101,48 +106,26 @@ export const App = Html.component({
           )
           .children(
             h.div
-              .class(typingTextClass, "text-muted")
+              .class(typingTextClass, "typing-viewport text-muted")
+              .onMount(AnimateTyping({ cursor: model.cursor }))
               .attr("aria-hidden", "true")
               .children(
-                [...sentence, "\u200B"].map((character, index) =>
-                  h.span
-                    .class(
-                      "relative",
-                      index < model.typed.length &&
-                        (model.typed[index] === character
-                          ? "text-accent"
-                          : "bg-error-surface text-error underline underline-offset-[0.2em]"),
-                      index === model.cursor && "cursor"
+                h.div
+                  .class("typing-track")
+                  .children(
+                    [...sentence, "\u00A0"].map((character, index) =>
+                      h.span
+                        .class(
+                          "relative",
+                          index < model.typed.length &&
+                            (model.typed[index] === character
+                              ? "text-accent"
+                              : "bg-error-surface text-error underline underline-offset-[0.2em]")
+                        )
+                        .children(character)
                     )
-                    .children(character)
-                )
-              ),
-            h.div
-              .class(
-                "absolute top-full left-1/2 mt-4 flex -translate-x-1/2 gap-2"
-              )
-              .children(
-                h.button
-                  .class(iconButtonClass)
-                  .attrs({
-                    type: "button",
-                    "aria-label": "Restart typing practice",
-                    title: "Restart",
-                  })
-                  .on("click", Message.ClickedRestart())
-                  .children(Icon(h, { name: "refresh" })),
-                h.button
-                  .class(iconButtonClass)
-                  .attrs({
-                    type: "button",
-                    "aria-label": "Block cursor",
-                    "aria-pressed": String(model.blockCursor),
-                    title: model.blockCursor
-                      ? "Use line cursor"
-                      : "Use block cursor",
-                  })
-                  .on("click", Message.ToggledBlockCursor())
-                  .children(Icon(h, { name: "cursor-text" }))
+                  ),
+                h.div.class("typing-caret")
               ),
             h.textarea
               .ref(TypingInput)
@@ -158,7 +141,7 @@ export const App = Html.component({
                 autocapitalize: "off",
                 spellcheck: "false",
                 maxlength: String(sentence.length),
-                rows: "3",
+                rows: "1",
               })
               .prop("readOnly", model.finished)
               .value(model.typed)
@@ -180,6 +163,33 @@ export const App = Html.component({
               )
               .on("selectionchange", ({ selectionStart }) =>
                 Message.ChangedSelection({ cursor: selectionStart ?? 0 })
+              ),
+            h.div
+              .class(
+                "absolute top-full left-1/2 mt-4 flex -translate-x-1/2 gap-2"
+              )
+              .children(
+                h.button
+                  .class(iconButtonClass)
+                  .attrs({
+                    type: "button",
+                    "aria-label": "Restart typing practice",
+                    title: "Restart (Tab, then Enter)",
+                  })
+                  .on("click", Message.ClickedRestart())
+                  .children(Icon(h, { name: "refresh" })),
+                h.button
+                  .class(iconButtonClass)
+                  .attrs({
+                    type: "button",
+                    "aria-label": "Block cursor",
+                    "aria-pressed": String(model.blockCursor),
+                    title: model.blockCursor
+                      ? "Use line cursor"
+                      : "Use block cursor",
+                  })
+                  .on("click", Message.ToggledBlockCursor())
+                  .children(Icon(h, { name: "cursor-text" }))
               ),
             model.startedAt !== null &&
               h.p
