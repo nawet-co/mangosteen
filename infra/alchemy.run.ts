@@ -18,6 +18,7 @@ export default Alchemy.Stack(
   Effect.gen(function* makeStack() {
     const api = yield* Api;
     const web = yield* Cloudflare.Website.Vite("Web", {
+      domain: "mangosteen.abbes.dev",
       rootDir: "../apps/web",
       env: { VITE_API_URL: api.url.as<string>() },
       assets: { notFoundHandling: "single-page-application" },
