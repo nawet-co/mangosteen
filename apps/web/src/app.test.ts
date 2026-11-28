@@ -32,7 +32,7 @@ test("timer subscriptions stop on completion and restart without resetting curso
   story.send({ _tag: "Ticked", now: 99_000, startedAt: 1000 });
   assert.equal(story.model.session.finished, false);
   assert.equal(story.model.session.elapsed, 0);
-  story.send({ _tag: "ChangedMode", mode: { _tag: "Timed", seconds: 60 } });
+  story.send({ _tag: "CycledMode" });
   story.resolve(HtmlCommand.Focus, { found: true });
   assert.deepEqual(story.subscriptions, []);
   assert.deepEqual(story.model.session.mode, { _tag: "Timed", seconds: 60 });

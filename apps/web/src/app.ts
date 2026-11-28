@@ -4,14 +4,13 @@ import { Effect, Schema, Stream } from "effect";
 
 import { Icon } from "./icons/icon.ts";
 import { PracticeClock, practiceNow } from "./practice-clock.ts";
-import { PracticeControls } from "./practice-controls.ts";
 import { AnimateTyping } from "./typing-motion.ts";
 import {
-  PracticeModeSchema,
   TypingSessionSchema,
   advanceSession,
   calculateWpm,
   createSession,
+  nextTimedMode,
   remainingSeconds,
   updateTyping,
 } from "./typing-session.ts";
@@ -37,7 +36,7 @@ const Message = UiSchema.TaggedEnum({
   ClickedRestart: {},
   ToggledBlockCursor: {},
   LoadedCursorPreference: { blockCursor: Schema.Boolean },
-  ChangedMode: { mode: PracticeModeSchema },
+  CycledMode: {},
   Ticked: { now: Schema.Number, startedAt: Schema.Number },
 });
 
@@ -99,10 +98,10 @@ export const App = Html.component({
           HtmlCommand.focus(TypingInput, () => Component.noop)
         ),
       LoadedCursorPreference: ($, { blockCursor }) => $.evolve({ blockCursor }),
-      ChangedMode: ($, { mode }) =>
-        $.evolve({ session: createSession(mode) }).run(
-          HtmlCommand.focus(TypingInput, () => Component.noop)
-        ),
+      CycledMode: ($) =>
+        $.evolve({
+          session: createSession(nextTimedMode($.model.session.mode)),
+        }).run(HtmlCommand.focus(TypingInput, () => Component.noop)),
       Ticked: ($, { now, startedAt }) =>
         $.model.session.startedAt === startedAt
           ? $.evolve({ session: advanceSession($.model.session, now) })
@@ -227,17 +226,23 @@ export const App = Html.component({
                     .on("click", Message.ToggledBlockCursor())
                     .children(Icon(h, { name: "cursor-text" }))
                 ),
-              PracticeControls(h, model.session.mode, (mode) =>
-                Message.ChangedMode({ mode })
-              ),
               h.div
                 .class(
                   "absolute bottom-full left-1/2 mb-6 flex -translate-x-1/2 gap-6 whitespace-nowrap text-[clamp(1.5rem,4vw,2rem)] font-semibold text-accent tabular-nums"
                 )
                 .children(
                   model.session.mode._tag === "Timed" &&
-                    h.p
-                      .attrs({ role: "timer", "aria-label": "Time remaining" })
+                    h.button
+                      .class(
+                        "cursor-pointer border-0 bg-transparent p-0 text-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+                      )
+                      .attrs({
+                        type: "button",
+                        role: "timer",
+                        "aria-label": `Time remaining: ${remainingSeconds(model.session)} seconds. Change duration`,
+                        title: "Change duration",
+                      })
+                      .on("click", Message.CycledMode())
                       .children(`${remainingSeconds(model.session)}s`),
                   model.session.startedAt !== null &&
                     h.p

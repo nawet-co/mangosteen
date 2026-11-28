@@ -8,6 +8,19 @@ export const PracticeModeSchema = Schema.TaggedUnion({
 export type PracticeMode = typeof PracticeModeSchema.Type;
 export const defaultMode: PracticeMode = { _tag: "Timed", seconds: 30 };
 
+export const nextTimedMode = (mode: PracticeMode): PracticeMode => {
+  if (mode._tag === "Passage") {
+    return defaultMode;
+  }
+  const index = timedDurations.indexOf(
+    mode.seconds as (typeof timedDurations)[number]
+  );
+  return {
+    _tag: "Timed",
+    seconds: timedDurations[(index + 1) % timedDurations.length] ?? 30,
+  };
+};
+
 export const TypingSessionSchema = Schema.Struct({
   mode: PracticeModeSchema,
   prompt: Schema.String,
