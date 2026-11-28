@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vp dev --host 127.0.0.1",
     "build": "vp build",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --test src/*.test.ts"
   },
   "dependencies": {
     "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@b54eb81e7",
