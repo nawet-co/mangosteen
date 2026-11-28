@@ -38,6 +38,21 @@ const initialModel = () => ({
   finished: false,
 });
 
+const calculateWpm = (typed: string, elapsed: number): number => {
+  if (elapsed <= 0) {
+    return 0;
+  }
+
+  let correctCharacters = 0;
+  for (let index = 0; index < typed.length; index += 1) {
+    if (typed[index] === sentence[index]) {
+      correctCharacters += 1;
+    }
+  }
+
+  return Math.round((correctCharacters * 12_000) / elapsed);
+};
+
 export const App = Html.component({
   name: "Mangosteen",
   model: Schema.Struct({
@@ -194,13 +209,11 @@ export const App = Html.component({
             model.startedAt !== null &&
               h.p
                 .class(
-                  "absolute top-full left-0 mt-6 text-[0.85rem] text-accent tabular-nums"
+                  "absolute bottom-full left-1/2 mb-6 -translate-x-1/2 whitespace-nowrap text-[clamp(1.5rem,4vw,2rem)] font-semibold text-accent tabular-nums"
                 )
                 .attr("aria-label", "Typing speed in words per minute")
-                .attr("title", "Raw typing speed, including mistakes")
-                .children(
-                  `${model.elapsed > 0 ? Math.round((model.typed.length * 12_000) / model.elapsed) : 0} WPM`
-                )
+                .attr("title", "Typing speed based on correct characters")
+                .children(`${calculateWpm(model.typed, model.elapsed)} WPM`)
           )
       ),
 });
