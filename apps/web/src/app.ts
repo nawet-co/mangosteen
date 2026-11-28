@@ -1,4 +1,4 @@
-import { Component, Mount, UiSchema } from "@effect/ui";
+import { Command, Component, Mount, UiSchema } from "@effect/ui";
 import { Html, HtmlCommand, HtmlSubscription } from "@effect/ui/html";
 import { Effect, Schema } from "effect";
 
@@ -27,8 +27,25 @@ const Message = UiSchema.TaggedEnum({
   ClickedPractice: {},
   ClickedRestart: {},
   ToggledBlockCursor: {},
+  LoadedCursorPreference: { blockCursor: Schema.Boolean },
   Ticked: { now: Schema.Number },
 });
+
+const cursorPreferenceKey = "mangosteen.cursorStyle";
+const LoadCursorPreference = Command.make("LoadCursorPreference", {}, () =>
+  Effect.try(() => localStorage.getItem(cursorPreferenceKey) === "block").pipe(
+    Effect.catch(() => Effect.succeed(false)),
+    Effect.map((blockCursor) => Message.LoadedCursorPreference({ blockCursor }))
+  )
+);
+const SaveCursorPreference = Command.make(
+  "SaveCursorPreference",
+  { args: { blockCursor: Schema.Boolean }, mode: "queue" },
+  ({ blockCursor }) =>
+    Effect.try(() =>
+      localStorage.setItem(cursorPreferenceKey, blockCursor ? "block" : "line")
+    ).pipe(Effect.ignore, Effect.as(Component.noop))
+);
 
 const initialModel = () => ({
   typed: "",
@@ -65,7 +82,10 @@ export const App = Html.component({
   }),
   message: Message,
 }).make({
-  init: () => ({ ...initialModel(), blockCursor: false }),
+  init: ($) =>
+    $.set({ ...initialModel(), blockCursor: false }).run(
+      LoadCursorPreference.make()
+    ),
   update: {
     UpdatedTyping: ($, { value, cursor, now }) => {
       if ($.model.finished) {
@@ -91,8 +111,10 @@ export const App = Html.component({
       ),
     ToggledBlockCursor: ($) =>
       $.evolve({ blockCursor: !$.model.blockCursor }).run(
+        SaveCursorPreference.make({ blockCursor: !$.model.blockCursor }),
         HtmlCommand.focus(TypingInput, () => Component.noop)
       ),
+    LoadedCursorPreference: ($, { blockCursor }) => $.evolve({ blockCursor }),
     Ticked: ($, { now }) =>
       $.model.startedAt === null || $.model.finished
         ? $.evolve({})
