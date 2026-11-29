@@ -1,5 +1,7 @@
 import { Schema } from "effect";
 
+import { passage } from "./passage.ts";
+
 export const timedDurations = [15, 30, 60, 120] as const;
 export const PracticeModeSchema = Schema.TaggedUnion({
   Timed: { seconds: Schema.Literals(timedDurations) },
@@ -29,9 +31,6 @@ export const TypingSessionSchema = Schema.Struct({
   finished: Schema.Boolean,
 });
 export type TypingSession = typeof TypingSessionSchema.Type;
-
-const passage =
-  "the quiet morning opens slowly as sunlight spills across the room and the city begins to wake beyond the window. you rest your hands on the keyboard, take a steady breath, and let each word arrive at its own pace. somewhere outside, a bicycle rolls past the bakery while a warm breeze carries the scent of fresh bread through the open door. there is no need to rush the next sentence; find a comfortable rhythm, keep your shoulders loose, and let accuracy lead the way. with every small movement, the distance between thought and action grows a little shorter, until the keys feel familiar and the words flow like water over smooth stones. follow that feeling through the afternoon, past the rustle of leaves and the soft return of rain, and carry it with you into whatever comes next.";
 
 export const createSession = (
   mode: PracticeMode = defaultMode

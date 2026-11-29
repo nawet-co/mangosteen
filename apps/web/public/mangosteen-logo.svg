@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 240 240" role="img" aria-labelledby="title">
+  <title id="title">Mangosteen</title>
+  <circle id="rind-left" cx="112" cy="112" r="112" fill="#74364E"/>
+  <path id="rind-right" fill="#482338" d="M112 0A112 112 0 0 1 112 224Z"/>
+  <g id="flesh" transform="translate(112 112)">
+    <circle id="flesh-center" r="57" fill="#FFFDFA"/>
+    <g id="light-lobes" fill="#FFFDFA">
+      <path id="top-left" d="M0 0-41-41C-51-51-48-65-36-71-32-73-27-75-23-76-11-80 0-71 0-58Z"/>
+      <path id="right-top" d="M0 0-41-41C-51-51-48-65-36-71-32-73-27-75-23-76-11-80 0-71 0-58Z" transform="rotate(90)"/>
+      <path id="bottom-right" d="M0 0-41-41C-51-51-48-65-36-71-32-73-27-75-23-76-11-80 0-71 0-58Z" transform="rotate(180)"/>
+      <path id="left-bottom" d="M0 0-41-41C-51-51-48-65-36-71-32-73-27-75-23-76-11-80 0-71 0-58Z" transform="rotate(270)"/>
+    </g>
+    <g id="dark-lobes" fill="#DFD9CF">
+      <path id="top-right" d="M0 0-41-41C-51-51-48-65-36-71-32-73-27-75-23-76-11-80 0-71 0-58Z" transform="scale(-1 1)"/>
+      <path id="right-bottom" d="M0 0-41-41C-51-51-48-65-36-71-32-73-27-75-23-76-11-80 0-71 0-58Z" transform="rotate(90) scale(-1 1)"/>
+      <path id="bottom-left" d="M0 0-41-41C-51-51-48-65-36-71-32-73-27-75-23-76-11-80 0-71 0-58Z" transform="rotate(180) scale(-1 1)"/>
+      <path id="left-top" d="M0 0-41-41C-51-51-48-65-36-71-32-73-27-75-23-76-11-80 0-71 0-58Z" transform="rotate(270) scale(-1 1)"/>
+    </g>
+  </g>
+</svg>

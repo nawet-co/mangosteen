@@ -3,6 +3,7 @@ import { Html, HtmlCommand } from "@effect/ui/html";
 import { Button } from "ds/components/button";
 import { Effect, Layer, Schema, Stream } from "effect";
 
+import { Header } from "./header.ts";
 import { Icon } from "./icons/icon.ts";
 import { PracticeClock, practiceNow } from "./practice-clock.ts";
 import { SettingsStore } from "./settings-store.ts";
@@ -137,8 +138,8 @@ export const App = Html.component({
       const wpm = calculateWpm(session);
       const accuracy = session.finished ? calculateAccuracy(session) : null;
 
-      return h.main
-        .class("grid min-h-svh cursor-text place-items-center p-8")
+      const practice = h.main
+        .class("grid min-h-svh cursor-text grid-cols-1 place-items-center p-8")
         .on("click", Message.ClickedPractice())
         .children(
           h.p
@@ -289,6 +290,7 @@ export const App = Html.component({
                 )
             )
         );
+      return h.div.children(Header(h), practice);
     },
   })
   .pipe(

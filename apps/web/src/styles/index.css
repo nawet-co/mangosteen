@@ -28,6 +28,20 @@
   --typing-error-surface: #653b3b;
 }
 
+.site-header {
+  position: absolute;
+  inset-inline: 0;
+  top: clamp(0.5rem, 4svh, 1.5rem);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.site-header img {
+  width: clamp(2rem, 12svh, 3rem);
+  height: auto;
+}
+
 .typing-viewport {
   position: relative;
   overflow: hidden;
