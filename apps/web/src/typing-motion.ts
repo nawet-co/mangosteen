@@ -43,9 +43,12 @@ const attachTypingMotion = (viewport: HTMLDivElement) => {
     if (!track || !(character instanceof HTMLElement)) {
       return;
     }
-    target =
-      character.getBoundingClientRect().left -
-      track.getBoundingClientRect().left;
+    const characterBounds = character.getBoundingClientRect();
+    viewport.style.setProperty(
+      "--typing-character-width",
+      `${characterBounds.width}px`
+    );
+    target = characterBounds.left - track.getBoundingClientRect().left;
     if (motion.matches) {
       cancelAnimationFrame(frame);
       frame = 0;
@@ -65,6 +68,8 @@ const attachTypingMotion = (viewport: HTMLDivElement) => {
     observer.observe(track);
   }
   motion.addEventListener("change", measure);
+  document.fonts.addEventListener("loadingdone", measure);
+  measure();
 
   return {
     move: (nextCursor: number) => {
@@ -84,6 +89,7 @@ const attachTypingMotion = (viewport: HTMLDivElement) => {
       delete viewport.dataset.typingActive;
       observer.disconnect();
       motion.removeEventListener("change", measure);
+      document.fonts.removeEventListener("loadingdone", measure);
     },
   };
 };

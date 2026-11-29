@@ -104,9 +104,12 @@
 }
 
 .block-cursor .typing-caret {
-  width: 1ch;
+  width: var(--typing-character-width, 1ch);
   border-radius: 2px;
   mix-blend-mode: difference;
+  transition:
+    opacity 350ms ease,
+    width 120ms ease;
 }
 
 .typing-surface:not(.typing-surface-finished):focus-within
