@@ -11,6 +11,7 @@ import { AnimateTyping } from "./typing-motion.ts";
 import {
   TypingSessionSchema,
   advanceSession,
+  calculateAccuracy,
   calculateWpm,
   createSession,
   nextTimedMode,
@@ -132,44 +133,49 @@ export const App = Html.component({
             )
         ),
     ],
-    view: (h, model) =>
-      h.main
+    view: (h, { session, settings }) => {
+      const wpm = calculateWpm(session);
+      const accuracy = session.finished ? calculateAccuracy(session) : null;
+
+      return h.main
         .class("grid min-h-svh cursor-text place-items-center p-8")
         .on("click", Message.ClickedPractice())
         .children(
           h.p
             .class("sr-only")
             .attr("id", "practice-sentence")
-            .children(model.session.prompt),
+            .children(session.prompt),
           h.div
             .class(
               "typing-surface relative w-full max-w-4xl",
-              model.session.finished && "typing-surface-finished",
-              model.settings.cursorStyle === "block" && "block-cursor"
+              settings.cursorStyle === "block" && "block-cursor"
             )
             .children(
               h.div
-                .class(typingTextClass, "typing-viewport text-muted-foreground")
-                .onMount(AnimateTyping({ cursor: model.session.cursor }))
+                .class(
+                  typingTextClass,
+                  "typing-viewport text-muted-foreground motion-safe:transition-opacity motion-safe:duration-200",
+                  session.finished && "opacity-60"
+                )
+                .onMount(AnimateTyping({ cursor: session.cursor }))
                 .attr("aria-hidden", "true")
                 .children(
                   h.div
                     .class("typing-track")
                     .children(
-                      [...model.session.prompt, "\u00A0"].map(
-                        (character, index) =>
-                          h.span
-                            .class(
-                              "relative",
-                              index < model.session.typed.length &&
-                                (model.session.typed[index] === character
-                                  ? "text-typing-correct"
-                                  : "bg-typing-error-surface text-typing-error underline underline-offset-[0.2em]")
-                            )
-                            .children(character)
+                      [...session.prompt, "\u00A0"].map((character, index) =>
+                        h.span
+                          .class(
+                            "relative",
+                            index < session.typed.length &&
+                              (session.typed[index] === character
+                                ? "text-typing-correct"
+                                : "bg-typing-error-surface text-typing-error underline underline-offset-[0.2em]")
+                          )
+                          .children(character)
                       )
                     ),
-                  h.div.class("typing-caret")
+                  !session.finished && h.div.class("typing-caret")
                 ),
               h.textarea
                 .ref(TypingInput)
@@ -184,13 +190,13 @@ export const App = Html.component({
                   autocomplete: "off",
                   autocapitalize: "off",
                   spellcheck: "false",
-                  ...(model.session.mode._tag === "Passage"
-                    ? { maxlength: String(model.session.prompt.length) }
+                  ...(session.mode._tag === "Passage"
+                    ? { maxlength: String(session.prompt.length) }
                     : {}),
                   rows: "1",
                 })
-                .prop("readOnly", model.session.finished)
-                .value(model.session.typed)
+                .prop("readOnly", session.finished)
+                .value(session.typed)
                 .on("input", ({ value, selectionStart, composing }) =>
                   composing
                     ? undefined
@@ -234,11 +240,9 @@ export const App = Html.component({
                   })
                     .attrs({
                       "aria-label": "Block cursor",
-                      "aria-pressed": String(
-                        model.settings.cursorStyle === "block"
-                      ),
+                      "aria-pressed": String(settings.cursorStyle === "block"),
                       title:
-                        model.settings.cursorStyle === "block"
+                        settings.cursorStyle === "block"
                           ? "Use line cursor"
                           : "Use block cursor",
                     })
@@ -249,7 +253,7 @@ export const App = Html.component({
                   "absolute bottom-full left-1/2 mb-6 flex -translate-x-1/2 gap-6 whitespace-nowrap text-[clamp(1.5rem,4vw,2rem)] font-semibold text-typing-correct tabular-nums"
                 )
                 .children(
-                  model.session.mode._tag === "Timed" &&
+                  session.mode._tag === "Timed" &&
                     Button(h, {
                       className:
                         "h-auto px-2 py-0 text-[length:inherit] font-semibold text-typing-correct tabular-nums",
@@ -258,28 +262,34 @@ export const App = Html.component({
                     })
                       .attrs({
                         role: "timer",
-                        "aria-label": `Time remaining: ${remainingSeconds(model.session)} seconds. Change duration`,
+                        "aria-label": `Time remaining: ${remainingSeconds(session)} seconds. Change duration`,
                         title: "Change duration",
                       })
-                      .children(`${remainingSeconds(model.session)}s`),
-                  model.session.startedAt !== null &&
+                      .children(`${remainingSeconds(session)}s`),
+                  session.startedAt !== null &&
                     h.p
                       .attr("aria-label", "Typing speed in words per minute")
                       .attr("title", "Typing speed based on correct characters")
-                      .children(`${calculateWpm(model.session)} WPM`)
+                      .children(`${wpm} WPM`),
+                  accuracy !== null &&
+                    h.p
+                      .attr("title", "Typing accuracy")
+                      .children(
+                        `${accuracy}%`,
+                        h.span.class("sr-only").children(" accuracy")
+                      )
                 ),
               h.p
-                .class("session-summary")
-                .attrs({
-                  role: "status",
-                  "aria-live": "polite",
-                  "aria-atomic": "true",
-                })
+                .class("sr-only")
+                .attr("role", "status")
                 .children(
-                  model.session.finished ? `Tab + Enter to restart` : ""
+                  accuracy === null
+                    ? ""
+                    : `Test complete. ${wpm} WPM. ${accuracy}% accuracy.`
                 )
             )
-        ),
+        );
+    },
   })
   .pipe(
     Component.provide(
