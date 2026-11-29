@@ -3,13 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" />
+    <meta name="theme-color" content="#192923" />
     <script>
       try {
         const saved = JSON.parse(localStorage.getItem("mangosteen.settings"));
         if (saved?.version === 1 && saved.settings?.theme === "daylight") {
           document.documentElement.dataset.theme = "daylight";
           document.documentElement.classList.remove("dark");
+          document.querySelector('meta[name="theme-color"]').content =
+            "#faf7ef";
         }
       } catch {
         // Use the default theme when saved settings are unavailable.

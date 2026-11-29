@@ -24,6 +24,7 @@
 }
 
 [data-theme="daylight"] {
+  --typing-block-caret-color: white;
   --background: #faf7ef;
   --foreground: #282e24;
   --muted: #eeeadd;
