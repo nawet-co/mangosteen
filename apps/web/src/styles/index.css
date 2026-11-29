@@ -105,7 +105,6 @@
 
 .block-cursor .typing-caret {
   width: var(--typing-character-width, 1ch);
-  border-radius: 2px;
   mix-blend-mode: difference;
   transition:
     opacity 350ms ease,
