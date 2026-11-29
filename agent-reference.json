@@ -1,0 +1,23 @@
+{
+  "references": {
+    "alchemy": {
+      "source": "github:alchemy-run/alchemy",
+      "ref": "33c10dd55f5559beee2ec96b155c3a6429e44a93",
+      "description": "Alchemy and Cloudflare provider source at the workspace's 2.0.0-beta.87 release."
+    },
+    "effect": {
+      "source": "npm:effect@4.1.7",
+      "description": "The shared Effect runtime's locked source, including HttpApi, Schema, and Layer."
+    },
+    "effect-ui": {
+      "source": "github:Effect-TS/ui",
+      "ref": "b54eb81e795c15fcbb6f48c0c83f996747af64e8",
+      "description": "Effect UI, Kit, and DevTools source and examples at the browser app's pinned snapshot."
+    },
+    "nawet-ds": {
+      "source": "github:nawet-co/ds",
+      "ref": "d03e407e13236d4201dfc30794ce02c626e04133",
+      "description": "Upstream components, theme, and installer at the revision copied into the ds workspace package."
+    }
+  }
+}

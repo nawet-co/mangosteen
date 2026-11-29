@@ -1,5 +1,6 @@
 import { Command, Component, Mount, Subscription, UiSchema } from "@effect/ui";
 import { Html, HtmlCommand } from "@effect/ui/html";
+import { Button } from "ds/components/button";
 import { Effect, Layer, Schema, Stream } from "effect";
 
 import { Icon } from "./icons/icon.ts";
@@ -20,7 +21,7 @@ import {
 const typingTextClass =
   "text-[clamp(1.5rem,4vw,2.2rem)] leading-[1.8] tracking-normal whitespace-pre";
 const iconButtonClass =
-  "grid size-11 cursor-pointer place-items-center rounded-[0.35rem] border-0 bg-transparent p-0 text-muted hover:bg-surface hover:text-accent aria-pressed:bg-surface aria-pressed:text-accent focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-accent";
+  "size-11 text-muted-foreground hover:text-typing-correct aria-pressed:bg-muted aria-pressed:text-typing-correct dark:hover:bg-muted";
 
 const TypingInput = Html.ref("Mangosteen.typing", "textarea");
 const FocusTyping = Mount.make("FocusTyping", {}, (node: HTMLTextAreaElement) =>
@@ -148,7 +149,7 @@ export const App = Html.component({
             )
             .children(
               h.div
-                .class(typingTextClass, "typing-viewport text-muted")
+                .class(typingTextClass, "typing-viewport text-muted-foreground")
                 .onMount(AnimateTyping({ cursor: model.session.cursor }))
                 .attr("aria-hidden", "true")
                 .children(
@@ -162,8 +163,8 @@ export const App = Html.component({
                               "relative",
                               index < model.session.typed.length &&
                                 (model.session.typed[index] === character
-                                  ? "text-accent"
-                                  : "bg-error-surface text-error underline underline-offset-[0.2em]")
+                                  ? "text-typing-correct"
+                                  : "bg-typing-error-surface text-typing-error underline underline-offset-[0.2em]")
                             )
                             .children(character)
                       )
@@ -214,19 +215,24 @@ export const App = Html.component({
                   "absolute top-full left-1/2 mt-4 flex -translate-x-1/2 gap-2"
                 )
                 .children(
-                  h.button
-                    .class(iconButtonClass)
+                  Button(h, {
+                    className: iconButtonClass,
+                    onPress: Message.ClickedRestart(),
+                    size: "icon-lg",
+                    variant: "ghost",
+                  })
                     .attrs({
-                      type: "button",
                       "aria-label": "Restart typing practice",
                       title: "Restart (Tab, then Enter)",
                     })
-                    .on("click", Message.ClickedRestart())
                     .children(Icon(h, { name: "refresh" })),
-                  h.button
-                    .class(iconButtonClass)
+                  Button(h, {
+                    className: iconButtonClass,
+                    onPress: Message.ToggledBlockCursor(),
+                    size: "icon-lg",
+                    variant: "ghost",
+                  })
                     .attrs({
-                      type: "button",
                       "aria-label": "Block cursor",
                       "aria-pressed": String(
                         model.settings.cursorStyle === "block"
@@ -236,26 +242,25 @@ export const App = Html.component({
                           ? "Use line cursor"
                           : "Use block cursor",
                     })
-                    .on("click", Message.ToggledBlockCursor())
                     .children(Icon(h, { name: "cursor-text" }))
                 ),
               h.div
                 .class(
-                  "absolute bottom-full left-1/2 mb-6 flex -translate-x-1/2 gap-6 whitespace-nowrap text-[clamp(1.5rem,4vw,2rem)] font-semibold text-accent tabular-nums"
+                  "absolute bottom-full left-1/2 mb-6 flex -translate-x-1/2 gap-6 whitespace-nowrap text-[clamp(1.5rem,4vw,2rem)] font-semibold text-typing-correct tabular-nums"
                 )
                 .children(
                   model.session.mode._tag === "Timed" &&
-                    h.button
-                      .class(
-                        "cursor-pointer border-0 bg-transparent p-0 text-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
-                      )
+                    Button(h, {
+                      className:
+                        "h-auto px-2 py-0 text-[length:inherit] font-semibold text-typing-correct tabular-nums",
+                      onPress: Message.CycledMode(),
+                      variant: "ghost",
+                    })
                       .attrs({
-                        type: "button",
                         role: "timer",
                         "aria-label": `Time remaining: ${remainingSeconds(model.session)} seconds. Change duration`,
                         title: "Change duration",
                       })
-                      .on("click", Message.CycledMode())
                       .children(`${remainingSeconds(model.session)}s`),
                   model.session.startedAt !== null &&
                     h.p

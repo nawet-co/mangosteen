@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "skills": {
+    "agent-reference": {
+      "source": "mutewinter/agent-reference",
+      "commit": "b4a05485288f51ef48296a24d58f87415ddf8a57",
+      "sourceType": "github",
+      "skillPath": "skills/agent-reference/SKILL.md",
+      "computedHash": "7a13e49e268c2001577f84695735c6599a24965bcafae51f6b12d4231f82feee"
+    }
+  }
+}

@@ -11,7 +11,7 @@ Use Effect for the frontend and backend, with shared Effect schemas and API defi
 
 Read the project's instructions, manifests, lockfiles, and scripts. Follow the versions already pinned. For a new workspace, choose a stable Effect 4 version compatible with the selected Alchemy release and any Effect UI snapshot. Check the resolved package versions, peer ranges, and export maps together before copying examples.
 
-Use `/home/abbes/.local/share/effect` as a source reference. Check the version in `packages/effect/package.json` and look for the nested checkout at `/home/abbes/.local/share/effect/effect`. The outer checkout reviewed here was a v4 beta with `effect/unstable/httpapi` exports, while the nested stable v4 checkout exposes `effect/http-api`. Use upstream source and docs that match the installed release when the local checkout differs. Read [architecture sources](references/architecture-sources.md) for the relevant examples and integration docs.
+Use Agent Reference to resolve the matching upstream source. Run `agent-reference get effect` for Effect services and HTTP APIs, `agent-reference get effect-ui` for browser components, or `agent-reference get alchemy` for Cloudflare resources. Read [architecture sources](references/architecture-sources.md) for the relevant examples and integration docs.
 
 ## Workspace boundaries
 

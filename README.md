@@ -4,7 +4,7 @@ An Effect platform for a typing practice app.
 
 ## Develop
 
-The flake pins Node 26.13.1 and pnpm 12.23.0. Enter the development shell and install dependencies.
+The flake pins Node 26.13.1 and pnpm 12.23.0. Enter the development shell and install dependencies. Nawet DS source and theme files live in the `ds` workspace package.
 
 ```sh
 nix develop
@@ -14,20 +14,21 @@ pnpm dev
 
 Alchemy runs the API in its local Cloudflare runtime and starts Vite for the frontend. Open the web URL it prints and start typing. The screen shows only the centered practice sentence, with the input focused automatically. Correct characters turn green, mistakes are red and underlined, and the cursor follows your input. Use Backspace to correct mistakes; click anywhere on the page to return focus. The API exposes `GET /api/health`. Local development uses simulated resources.
 
-For the standalone typing exercise, run `pnpm dev:web`; no backend connection is needed.
+For the standalone typing exercise, run `pnpm dev:web`. Open the Effect UI button in the bottom-right corner to inspect messages and state changes. Timer ticks are filtered from the timeline by default.
 
 ## Workspace
 
 - `apps/web` contains the Effect UI browser app, Tailwind CSS, and Vite+ configuration.
 - `apps/server` contains the Effect HttpApi handlers and Alchemy Worker entrypoint.
 - `packages/api` defines the shared schemas and API contract.
+- `packages/ds` contains the copied Nawet Effect UI source and theme.
 - `infra` composes the Alchemy stack, including Cloudflare state and the web and API Workers.
 
 The Effect UI dependency is a commit snapshot. Effect and Alchemy versions are pinned in the pnpm workspace catalog. The frontend starts with one fixed practice sentence: “The quick brown fox jumps over the lazy dog.” Every character, including spaces and punctuation, is checked against the sentence. A small live WPM readout appears once typing starts. Timing uses the monotonic browser clock from the first committed character until the input reaches the sentence length, even when it contains errors. The final result then stays fixed. Raw WPM counts all characters currently entered (including mistakes), divided by five and by elapsed minutes; Backspace removes characters from that count without resetting the timer. Time away from the input is included. The icon-only restart button below the sentence clears the input and speed, resets the timer, and returns focus to typing. The adjacent cursor toggle switches between a line and a character-wide block cursor, returns focus to typing, and keeps its selection when restarting. The buttons use Tabler refresh and cursor-text icons ([MIT license](apps/web/public/tabler-icons-LICENSE.txt)).
 
 ## Checks
 
-The frontend uses Tailwind's Vite plugin. Theme tokens live in `apps/web/src/styles/index.css`; use utility classes in the Effect UI views and keep custom cursor rules in that stylesheet. Shared typing text utilities keep the displayed sentence aligned with the invisible input. Keep conditional utility names as complete strings so Tailwind can detect them.
+The frontend uses Tailwind's Vite plugin. The practice controls use Nawet's Effect UI Button and shared theme tokens. `apps/web/src/styles/index.css` keeps Mangosteen's green palette as dark-mode overrides and defines practice-specific colors and cursor rules. Shared typing text utilities keep the displayed sentence aligned with the invisible input. Keep conditional utility names as complete strings so Tailwind can detect them.
 
 ```sh
 pnpm typecheck
@@ -36,6 +37,16 @@ pnpm build
 ```
 
 Use `pnpm fix` to apply Ultracite's Oxlint and Oxfmt fixes.
+
+## Update Nawet DS
+
+Run the installer from the Mangosteen root to refresh the workspace package from Nawet DS's public `main`.
+
+```sh
+nawet-ds init packages/ds --framework effect-ui --no-css
+```
+
+The app imports components and styles from `ds`. The installer refreshes the package's `src/nawet` directory, records the upstream commit, and stops before overwriting local edits. Commit the refreshed source and any dependency changes.
 
 ## Cloudflare deployment
 

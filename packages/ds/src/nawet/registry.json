@@ -1,0 +1,26 @@
+{
+  "framework": "effect-ui",
+  "implementation": "effect-ui-kit",
+  "commit": "d03e407e13236d4201dfc30794ce02c626e04133",
+  "files": {
+    "core/config.ts": "3274531442a48ffb43cf0c8d0b95c35e61fc8c1d105d0bb7b1f38f5e155d2954",
+    "core/index.ts": "a71d3cda1c0eba6f85c4ba8c780ec4e2687e17521d13c09a8711492d6dfa479c",
+    "core/recipes/button.ts": "34c3a7875b28f726943c8ffd1a8e93a9eecdbf26bacbdf281a814c435896581f",
+    "core/recipes/input.ts": "430495e2a60987d7099cafb7a49c77cfa8c8478d7d856e12b1b0ba327faea231",
+    "core/styles/globals.css": "89f2d88033d6cbd46ca3f927b21299161700e44987e0363cfc315be32106aa54",
+    "core/styles/tailwind-extras.css": "18b36c6224548661ad7804894663dcb9b700e43fc9bd52415bf8a7d2163d3191",
+    "core/styles/tokens/base.css": "5bd42ce78211d95d75a242a4f3bc21163fc817eac26b2b829a64b7ca98aaa111",
+    "core/styles/tokens/chart.css": "0d5ee45aaf99de49e54e5a104371e59c774fbf23e50514f8f66e0d44d8c72a5f",
+    "core/styles/tokens/scale.css": "c1afd758072359b1ea34ad68acb149514eccfab5a0301e5a319a721a1954c3d7",
+    "core/styles/tokens/semantic.css": "1d7c35682c3091e8b41cfdada097206c145bb524d7bf3634572041f22738fd97",
+    "core/styles/tokens/theme.css": "98d2b8a54208efdbb562d56daf2c054ed1ffb0ada63a53a5bfb788b9323e91f0",
+    "core/tokens.ts": "1f8497779e25c5df628a3bc99181048ccacdbba16b7b54efc738bbea48cc9f45",
+    "core/utils.ts": "55bbdc94cef3e0c8a8bba386e94f97228dd2c967fe61466fc565378890550c08",
+    "components/button.ts": "076ee208372f6bdb90f781f3f431b6dda36f6fc317037c08a07d6ab39290d488",
+    "components/input.ts": "9cc4de34258b009f452e52c023e9fb585b8c94ca4046b97d738dafcbb9931a42",
+    "components/separator.ts": "975dcca0fa83361057c40a0a477d11231766812a5566f501e19dd521b9a6d752",
+    "styles.css": "858c42f444cf3aa303a00ca276e9744a6f732a4584f1dcf5a102562610a6c653",
+    "LICENSE": "c3e0335923c2084e3cf9272d45ce87b99375a6396123775db156209b297567ca"
+  },
+  "repository": "https://github.com/nawet-co/ds.git"
+}

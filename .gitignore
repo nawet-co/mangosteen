@@ -7,3 +7,4 @@ dist/
 .direnv/
 result
 *.tsbuildinfo
+agent-reference.local.json

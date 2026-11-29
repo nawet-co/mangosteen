@@ -12,9 +12,12 @@
   "dependencies": {
     "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@b54eb81e7",
     "@mangosteen/api": "workspace:*",
+    "ds": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {
+    "@effect/ui-devtools": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@b54eb81e7",
+    "@effect/ui-kit": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@b54eb81e7",
     "@tailwindcss/vite": "catalog:",
     "tailwindcss": "catalog:",
     "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",

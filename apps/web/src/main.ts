@@ -11,6 +11,16 @@ if (root) {
   Effect.gen(function* startApp() {
     const store = yield* SettingsStore;
     const settings = yield* store.load;
-    yield* Layer.launch(BrowserHost.mount(App, { settings }, root));
+    const devTools = import.meta.env.DEV
+      ? yield* Effect.promise(() => import("@effect/ui-devtools")).pipe(
+          Effect.map(({ DevTools }) =>
+            DevTools.layer({ exclude: ["Ticked"], position: "BottomRight" })
+          )
+        )
+      : Layer.empty;
+
+    yield* Layer.launch(
+      BrowserHost.mount(App, { settings }, root).pipe(Layer.provide(devTools))
+    );
   }).pipe(Effect.provide(SettingsStore.layer), Effect.runFork);
 }

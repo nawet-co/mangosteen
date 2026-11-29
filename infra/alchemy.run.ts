@@ -26,6 +26,8 @@ export default Alchemy.Stack(
         include: [
           "**/*",
           "../../packages/api/src/**",
+          "../../packages/ds/package.json",
+          "../../packages/ds/src/**",
           "../../tsconfig.base.json",
         ],
         lockfile: true,
