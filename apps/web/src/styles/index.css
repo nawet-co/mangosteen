@@ -1,31 +1,12 @@
 @import "tailwindcss" source("../");
 @import "ds/styles.css";
+@import "./themes.css";
 
 @theme inline {
   --color-typing-correct: var(--typing-correct);
   --color-typing-error: var(--typing-error);
   --color-typing-error-surface: var(--typing-error-surface);
-}
-
-:root {
-  --typing-correct: var(--success);
-  --typing-error: var(--destructive);
-  --typing-error-surface: color-mix(
-    in oklch,
-    var(--destructive) 15%,
-    transparent
-  );
-}
-
-:root.dark {
-  --background: #192923;
-  --foreground: #e5ebdc;
-  --muted: #243a30;
-  --muted-foreground: #9aa99f;
-  --ring: #b9db90;
-  --typing-correct: #b9db90;
-  --typing-error: #ffada8;
-  --typing-error-surface: #653b3b;
+  --color-typing-stats: var(--typing-stats);
 }
 
 .site-header {
@@ -73,7 +54,7 @@
   top: 0.3em;
   height: 1.2em;
   width: 2px;
-  background: var(--typing-correct);
+  background: var(--typing-caret-color);
   opacity: 0;
   pointer-events: none;
   transition: opacity 350ms ease;

@@ -1,0 +1,34 @@
+:root,
+[data-theme] {
+  --typing-correct: var(--success);
+  --typing-error: var(--destructive);
+  --typing-error-surface: color-mix(
+    in oklch,
+    var(--typing-error) 15%,
+    transparent
+  );
+  --typing-caret-color: var(--typing-correct);
+  --typing-stats: var(--typing-correct);
+}
+
+/* The page and the palette previews use the same colors. */
+[data-theme="mangosteen"] {
+  --background: #192923;
+  --foreground: #e5ebdc;
+  --muted: #243a30;
+  --muted-foreground: #9aa99f;
+  --ring: #b9db90;
+  --typing-correct: #b9db90;
+  --typing-error: #ffada8;
+  --typing-error-surface: #653b3b;
+}
+
+[data-theme="daylight"] {
+  --background: #faf7ef;
+  --foreground: #282e24;
+  --muted: #eeeadd;
+  --muted-foreground: #60665a;
+  --ring: #47724d;
+  --typing-correct: #376143;
+  --typing-error: #963e37;
+}

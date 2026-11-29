@@ -1,9 +1,21 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en" class="dark" data-theme="mangosteen">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#192923" />
+    <meta name="theme-color" />
+    <script>
+      try {
+        const saved = JSON.parse(localStorage.getItem("mangosteen.settings"));
+        if (saved?.version === 1 && saved.settings?.theme === "daylight") {
+          document.documentElement.dataset.theme = "daylight";
+          document.documentElement.classList.remove("dark");
+        }
+      } catch {
+        // Use the default theme when saved settings are unavailable.
+      }
+    </script>
+    <link rel="stylesheet" href="/src/styles/index.css" />
     <link rel="icon" type="image/svg+xml" href="/mangosteen-logo.svg" />
     <title>Mangosteen</title>
   </head>

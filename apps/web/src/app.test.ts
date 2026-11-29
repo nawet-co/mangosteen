@@ -59,6 +59,7 @@ test("initializes from saved settings and saves both controls without resetting 
   story.resolve(HtmlCommand.Focus, { found: true });
   story.send({ _tag: "CycledMode" });
   assert.deepEqual(story.model.settings, {
+    ...defaultSettings,
     cursorStyle: "block",
     mode: { _tag: "Timed", seconds: 120 },
   });
@@ -70,5 +71,23 @@ test("initializes from saved settings and saves both controls without resetting 
   story.resolve(SaveSettings, Component.noop);
   story.resolve(SaveSettings, Component.noop);
   story.resolve(HtmlCommand.Focus, { found: true });
+  assert.deepEqual(story.pending, []);
+});
+
+test("changing the theme saves it without closing the picker or resetting practice", () => {
+  const story = Story.start(App, { settings: defaultSettings });
+  story.send({ _tag: "UpdatedTyping", value: "the", cursor: 3, now: 1000 });
+  const { session } = story.model;
+  story.send({ _tag: "ChangedThemePicker", open: true });
+  story.send({ _tag: "SearchedThemes", query: "day" });
+  story.send({ _tag: "ChangedTheme", theme: "daylight" });
+  story.expectExact(SaveSettings);
+  assert.equal(story.model.settings.theme, "daylight");
+  assert.equal(story.model.themePickerOpen, true);
+  assert.equal(story.model.themeQuery, "day");
+  assert.deepEqual(story.model.session, session);
+  story.resolve(SaveSettings, Component.noop);
+  story.send({ _tag: "ChangedTheme", theme: "daylight" });
+  assert.equal(story.model.themePickerOpen, true);
   assert.deepEqual(story.pending, []);
 });

@@ -17,13 +17,14 @@ const memoryStorage = () => {
   };
 };
 
-test("restores duration and cursor together from a fresh store instance", () => {
+test("restores duration, cursor, and theme from a fresh store instance", () => {
   const storage = memoryStorage();
   const store = makeSettingsStore(() => storage);
   assert.deepEqual(Effect.runSync(store.load), defaultSettings);
   const settings: AppSettings = {
     cursorStyle: "block",
     mode: { _tag: "Timed", seconds: 60 },
+    theme: "daylight",
   };
   Effect.runSync(store.save(settings));
   const refreshed = makeSettingsStore(() => storage);
@@ -49,9 +50,28 @@ test("migrates the legacy cursor setting and prefers the combined record", () =>
     })
   );
   assert.deepEqual(Effect.runSync(store.load), {
+    ...defaultSettings,
     cursorStyle: "line",
     mode: { _tag: "Timed", seconds: 120 },
   });
+});
+
+test("defaults missing or unknown themes without discarding existing settings", () => {
+  const storage = memoryStorage();
+  const store = makeSettingsStore(() => storage);
+  const cursorStyle = "block";
+  const mode = { _tag: "Timed", seconds: 60 };
+  for (const theme of [undefined, "unavailable", 42]) {
+    storage.setItem(
+      "mangosteen.settings",
+      JSON.stringify({ version: 1, settings: { cursorStyle, mode, theme } })
+    );
+    assert.deepEqual(Effect.runSync(store.load), {
+      cursorStyle,
+      mode,
+      theme: defaultSettings.theme,
+    });
+  }
 });
 
 test("falls back safely for corrupt, invalid, or unsupported settings", () => {

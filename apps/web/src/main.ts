@@ -4,20 +4,20 @@ import { Effect, Layer } from "effect";
 import { App } from "./app.ts";
 import { SettingsStore } from "./settings-store.ts";
 
-import "./styles/index.css";
-
 const root = document.querySelector("#root");
 if (root) {
   Effect.gen(function* startApp() {
     const store = yield* SettingsStore;
     const settings = yield* store.load;
-    const devTools = import.meta.env.DEV
-      ? yield* Effect.promise(() => import("@effect/ui-devtools")).pipe(
-          Effect.map(({ DevTools }) =>
-            DevTools.layer({ exclude: ["Ticked"], position: "BottomRight" })
+    const devTools =
+      import.meta.env.DEV &&
+      new URLSearchParams(location.search).has("devtools")
+        ? yield* Effect.promise(() => import("@effect/ui-devtools")).pipe(
+            Effect.map(({ DevTools }) =>
+              DevTools.layer({ exclude: ["Ticked"], position: "BottomRight" })
+            )
           )
-        )
-      : Layer.empty;
+        : Layer.empty;
 
     yield* Layer.launch(
       BrowserHost.mount(App, { settings }, root).pipe(Layer.provide(devTools))
