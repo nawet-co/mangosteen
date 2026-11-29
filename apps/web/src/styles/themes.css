@@ -12,7 +12,7 @@
 }
 
 /* The page and the palette previews use the same colors. */
-[data-theme="mangosteen"] {
+[data-theme="forest"] {
   --background: #192923;
   --foreground: #e5ebdc;
   --muted: #243a30;
@@ -23,7 +23,7 @@
   --typing-error-surface: #653b3b;
 }
 
-[data-theme="daylight"] {
+[data-theme="mangosteen"] {
   --typing-block-caret-color: white;
   --background: #faf7ef;
   --foreground: #282e24;

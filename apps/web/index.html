@@ -1,17 +1,17 @@
 <!doctype html>
-<html lang="en" class="dark" data-theme="mangosteen">
+<html lang="en" data-theme="mangosteen">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#192923" />
+    <meta name="theme-color" content="#faf7ef" />
     <script>
       try {
         const saved = JSON.parse(localStorage.getItem("mangosteen.settings"));
-        if (saved?.version === 1 && saved.settings?.theme === "daylight") {
-          document.documentElement.dataset.theme = "daylight";
-          document.documentElement.classList.remove("dark");
+        if (saved?.version === 1 && saved.settings?.theme === "forest") {
+          document.documentElement.dataset.theme = "forest";
+          document.documentElement.classList.add("dark");
           document.querySelector('meta[name="theme-color"]').content =
-            "#faf7ef";
+            "#192923";
         }
       } catch {
         // Use the default theme when saved settings are unavailable.
