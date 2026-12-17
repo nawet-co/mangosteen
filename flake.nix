@@ -8,20 +8,18 @@
       pnpmVersion = nixpkgs.lib.removePrefix "pnpm@"
         (builtins.fromJSON (builtins.readFile ./package.json)).packageManager;
 
-      # The locked nixpkgs has pnpm 12.9.0. Fetch the native binary for the
-      # exact release declared in package.json instead.
       pnpmPlatforms = {
         x86_64-linux = {
           package = "linux-x64";
-          hash = "sha256-iuta0rfnH8P4H1cvsxB0SfwO+Km+TkzfUdnUmSkhu1E=";
+          hash = "sha256-VYE7BPeO2Lr3q1cs+Zirdwc5mhpkz1OsyyMUVRCNBek=";
         };
         aarch64-linux = {
           package = "linux-arm64";
-          hash = "sha256-mGgH47qvYxC3cPO9RW6/bclfRp1CxhDA30qaPX+E1Jg=";
+          hash = "sha256-o5LTQhsYX1xOsIsZpugNtr6UFS2lRhNvqQWBh477aUM=";
         };
         aarch64-darwin = {
           package = "darwin-arm64";
-          hash = "sha256-y4SnwcBYtd4FDXB3Bnb5I/mKxXJqtKBhHybmFogZtaA=";
+          hash = "sha256-xY1QF4qaeEOGkC0ZoM6HkoHzMr3Qdx8te9YELRP1K9k=";
         };
       };
     in
