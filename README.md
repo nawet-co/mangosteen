@@ -14,7 +14,9 @@ pnpm dev
 
 Alchemy runs the API in its local Cloudflare runtime and starts Vite for the frontend. Open the web URL it prints and start typing. The screen shows only the centered practice sentence, with the input focused automatically. Correct characters turn green, mistakes are red and underlined, and the cursor follows your input. Use Backspace to correct mistakes; click anywhere on the page to return focus. The API exposes `GET /api/health`. Local development uses simulated resources.
 
-For the standalone typing exercise, run `pnpm dev:web`. Open the Effect UI button in the bottom-right corner to inspect messages and state changes. Timer ticks are filtered from the timeline by default.
+For the standalone typing exercise, run `pnpm dev:web` and open `https://mangosteen.localhost`. Portless assigns the dev server a free port and provides local HTTPS; the first launch may request `sudo` to set up the proxy and trust its local certificate authority. To skip Portless, run `PORTLESS=0 pnpm dev:web`.
+
+Open the Effect UI button in the bottom-right corner to inspect messages and state changes. Timer ticks are filtered from the timeline by default.
 
 ## Workspace
 
