@@ -13,7 +13,6 @@
     "@alchemy.run/frontend-frameworks": "2.0.0-beta.88",
     "@effect/platform-bun": "4.2.1",
     "@effect/platform-node": "4.2.1",
-    "@mangosteen/server": "workspace:*",
     "alchemy": "catalog:",
     "effect": "catalog:",
     "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4000",

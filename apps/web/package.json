@@ -11,7 +11,6 @@
   },
   "dependencies": {
     "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@b54eb81e7",
-    "@mangosteen/api": "workspace:*",
     "ds": "workspace:*",
     "effect": "catalog:"
   },
